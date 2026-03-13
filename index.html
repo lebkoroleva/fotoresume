@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Фотограф | Портфолио</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --text: #e0e0e0;
+      --accent: #00f5d4;
+      --accent2: #ff6b6b;
+      --overlay: rgba(0,0,0,0.4);
+      --transition: all 0.3s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    /* Preloader */
+    #preloader {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999; transition: opacity 0.5s;
+    }
+    .loader {
+      width: 50px; height: 50px; border: 3px solid var(--accent);
+      border-radius: 50%; border-top-color: transparent;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    /* Navigation */
+    nav {
+      position: fixed; top: 0; width: 100%; padding: 1.5rem 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(10,10,15,0.95); backdrop-filter: blur(10px);
+      z-index: 1000; transition: var(--transition);
+    }
+    nav.scrolled { padding: 1rem 5%; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+    .logo { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--text); text-decoration: none; font-weight: 500;
+      position: relative; padding: 0.5rem 0;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 0; height: 2px; background: var(--accent);
+      transition: var(--transition);
+    }
+    .nav-links a:hover::after { width: 100%; }
+    
+    /* Hero Section */
+    #hero {
+      height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(var(--overlay), var(--overlay)),
+                  url('https://lh3.googleusercontent.com/d/1K9EADnuPiZOIphIYg2lQ5IB_R43HjRGD=w1920-h1080-c')
+                  center/cover no-repeat;
+      text-align: center; padding: 0 1rem;
+    }
+    .hero-content {
+      animation: fadeInUp 1s ease; max-width: 800px;
+    }
+    .hero-content h1 {
+      font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 700;
+      margin-bottom: 1rem; text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .hero-content p {
+      font-size: clamp(1rem, 3vw, 1.5rem); margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+    .btn {
+      display: inline-block; padding: 1rem 2.5rem;
+      background: var(--accent); color: var(--bg);
+      text-decoration: none; font-weight: 600; border-radius: 50px;
+      transition: var(--transition); border: 2px solid var(--accent);
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: transparent; color: var(--accent);
+      transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,245,212,0.3);
+    }
+    .btn-outline {
+      background: transparent; color: var(--accent); margin-left: 1rem;
+    }
+    .btn-outline:hover { background: var(--accent); color: var(--bg); }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Sections */
+    section { padding: 5rem 10%; }
+    .section-title {
+      text-align: center; font-size: 2.5rem; margin-bottom: 3rem;
+      position: relative;
+    }
+    .section-title::after {
+      content: ''; display: block; width: 60px; height: 3px;
+      background: var(--accent); margin: 1rem auto;
+    }
+    
+    /* Portfolio Grid */
+    .gallery {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .gallery-item {
+      position: relative; overflow: hidden; border-radius: 12px;
+      aspect-ratio: 4/3; cursor: pointer;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+    }
+    .gallery-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.1); }
+    .gallery-overlay {
+      position: absolute; inset: 0; background: rgba(0,245,212,0.2);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: var(--transition);
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay span {
+      color: white; font-weight: 600; font-size: 1.2rem;
+    }
+    
+    /* About */
+    #about {
+      display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem;
+      align-items: center;
+    }
+    .about-photo {
+      width: 250px; height: 250px; border-radius: 50%;
+      margin: 0 auto; background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem; color: var(--bg); font-weight: 700;
+      box-shadow: 0 10px 40px rgba(0,245,212,0.3);
+    }
+    .about-text h3 { margin-bottom: 1rem; color: var(--accent); }
+    .social-links {
+      display: flex; gap: 1rem; margin-top: 1.5rem;
+    }
+    .social-links a {
+      width: 45px; height: 45px; border-radius: 50%;
+      background: rgba(255,255,255,0.1); display: flex;
+      align-items: center; justify-content: center;
+      color: var(--text); text-decoration: none; font-size: 1.2rem;
+      transition: var(--transition);
+    }
+    .social-links a:hover {
+      background: var(--accent); color: var(--bg); transform: translateY(-3px);
+    }
+    
+    /* Contact Form */
+    .contact-form {
+      max-width: 600px; margin: 0 auto; display: grid; gap: 1.5rem;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 1rem; border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05); color: var(--text);
+      font-family: inherit; font-size: 1rem; transition: var(--transition);
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,245,212,0.2);
+    }
+    .form-group textarea { min-height: 150px; resize: vertical; }
+    .contact-info {
+      text-align: center; margin-top: 2rem; opacity: 0.8;
+    }
+    
+    /* Lightbox */
+    #lightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+      display: none; align-items: center; justify-content: center;
+      z-index: 2000; padding: 2rem;
+    }
+    #lightbox.active { display: flex; animation: fadeIn 0.3s; }
+    #lightbox img {
+      max-width: 90%; max-height: 90vh; border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    #lightbox-close {
+      position: absolute; top: 2rem; right: 2rem;
+      font-size: 2.5rem; color: white; cursor: pointer;
+      transition: var(--transition);
+    }
+    #lightbox-close:hover { color: var(--accent); transform: rotate(90deg); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    /* Scroll to top */
+    #toTop {
+      position: fixed; bottom: 2rem; right: 2rem;
+      width: 50px; height: 50px; border-radius: 50%;
+      background: var(--accent); color: var(--bg);
+      border: none; font-size: 1.5rem; cursor: pointer;
+      opacity: 0; visibility: hidden; transition: var(--transition);
+      z-index: 999;
+    }
+    #toTop.visible { opacity: 1; visibility: visible; }
+    #toTop:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,245,212,0.4); }
+    
+    /* Animations on scroll */
+    .animate-on-scroll {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .animate-on-scroll.visible {
+      opacity: 1; transform: translateY(0);
+    }
+    
+    /* Responsive */
+    @media (max-width: 900px) {
+      #about { grid-template-columns: 1fr; text-align: center; }
+      .social-links { justify-content: center; }
+      .nav-links { display: none; } /* Можно добавить бургер-меню */
+    }
+    @media (max-width: 600px) {
+      section { padding: 4rem 5%; }
+      .btn { width: 100%; margin: 0.5rem 0 !important; }
+      .hero-content h1 { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="preloader"><div class="loader"></div></div>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="logo">📷 PHOTO</div>
+    <ul class="nav-links">
+      <li><a href="#hero">Главная</a></li>
+      <li><a href="#portfolio">Портфолио</a></li>
+      <li><a href="#about">Обо мне</a></li>
+      <li><a href="#contact">Контакты</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="hero">
+    <div class="hero-content">
+      <h1>Имя Фамилия</h1>
+      <p>Профессиональный фотограф • Портреты • Свадьбы • Пейзажи</p>
+      <a href="#portfolio" class="btn">Смотреть работы</a>
+      <a href="#contact" class="btn btn-outline">Связаться</a>
+    </div>
+  </section>
+
+  <!-- Portfolio -->
+  <section id="portfolio">
+    <h2 class="section-title">Портфолио</h2>
+    <div class="gallery">
+      <!-- Плейсхолдеры - замените src на свои изображения -->
+      <div class="gallery-item animate-on-scroll">
+        <img src="https://picsum.photos/seed/photo1/600/450" alt="Работа 1">
+        <div class="gallery-overlay"><span>Просмотр</span></div>
+      </div>
+      <div class="gallery-item animate-on-scroll">
+        <img src="https://picsum.photos/seed/photo2/600/450" alt="Работа 2">
+        <div class="gallery-overlay"><span>Просмотр</span></div>
+      </div>
+      <div class="gallery-item animate-on-scroll">
+        <img src="https://picsum.photos/seed/photo3/600/450" alt="Работа 3">
+        <div class="gallery-overlay"><span>Просмотр</span></div>
+      </div>
+      <div class="gallery-item animate-on-scroll">
+        <img src="https://picsum.photos/seed/photo4/600/450" alt="Работа 4">
+        <div class="gallery-overlay"><span>Просмотр</span></div>
+      </div>
+      <div class="gallery-item animate-on-scroll">
+        <img src="https://picsum.photos/seed/photo5/600/450" alt="Работа 5">
+        <div class="gallery-overlay"><span>Просмотр</span></div>
+      </div>
+      <div class="gallery-item animate-on-scroll">
+        <img src="https://picsum.photos/seed/photo6/600/450" alt="Работа 6">
+        <div class="gallery-overlay"><span>Просмотр</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="about-photo animate-on-scroll">👤</div>
+    <div class="about-text animate-on-scroll">
+      <h2 class="section-title" style="text-align:left;margin:0 0 1.5rem">Обо мне</h2>
+      <h3>Привет, я фотограф с 5-летним опытом</h3>
+      <p>Я создаю искренние и эмоциональные кадры, которые сохраняют ваши лучшие моменты навсегда. Работаю в стиле lifestyle, люблю естественный свет и живые эмоции.</p>
+      <p>📍 Москва и область • 📅 Бронь за 2 недели • ✨ Индивидуальный подход</p>
+      <div class="social-links">
+        <a href="#" title="Instagram">📸</a>
+        <a href="#" title="Telegram">✈️</a>
+        <a href="#" title="VK">💬</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2 class="section-title">Связаться</h2>
+    <form class="contact-form animate-on-scroll" id="contactForm">
+      <div class="form-group">
+        <input type="text" placeholder="Ваше имя *" required>
+      </div>
+      <div class="form-group">
+        <input type="email" placeholder="Email *" required>
+      </div>
+      <div class="form-group">
+        <textarea placeholder="Сообщение *" required></textarea>
+      </div>
+      <button type="submit" class="btn">Отправить</button>
+    </form>
+    <p class="contact-info">
+      📧 photo@example.com • 📱 +7 (999) 123-45-67<br>
+      🕐 Пн-Вс: 10:00 - 20:00
+    </p>
+  </section>
+
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <span id="lightbox-close">&times;</span>
+    <img id="lightbox-img" src="" alt="Увеличенное фото">
+  </div>
+
+  <!-- Scroll to Top -->
+  <button id="toTop" title="Наверх">↑</button>
+
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('preloader').style.opacity = '0';
+        setTimeout(() => {
+          document.getElementById('preloader').style.display = 'none';
+        }, 500);
+      }, 800);
+    });
+
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Lightbox
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxClose = document.getElementById('lightbox-close');
+    
+    document.querySelectorAll('.gallery-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const img = item.querySelector('img');
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+    
+    lightboxClose.addEventListener('click', () => {
+      lightbox.classList.remove('active');
+      document.body.style.overflow = '';
+    });
+    
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Form submit (demo)
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const originalText = btn.textContent;
+      btn.textContent = 'Отправлено! ✓';
+      btn.style.background = '#00c896';
+      setTimeout(() => {
+        e.target.reset();
+        btn.textContent = originalText;
+        btn.style.background = '';
+      }, 3000);
+    });
+
+    // Scroll to top button
+    const toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', () => {
+      toTop.classList.toggle('visible', window.scrollY > 500);
+    });
+    toTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Animate on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
